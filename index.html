@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User View - Student Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f0f2f5;
+        }
+        .card {
+            box-shadow: 0 0 10px rgba(0,0,0,0.05);
+        }
+        .table th {
+            background-color: #e9ecef;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-4">
+        <h1 class="mb-4">👩‍🎓 Student Directory – View Only</h1>
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">📋 List of Students</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Student Name</th>
+                                <th>Father's Name</th>
+                                <th>Class</th>
+                                <th>Section</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentTableBody">
+                            <tr><td colspan="5" class="text-center">Loading students...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK & Module Script -->
+    <script type="importmap">
+        {
+            "imports": {
+                "firebase/app": "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js",
+                "firebase/database": "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js"
+            }
+        }
+    </script>
+    <script type="module">
+        import { initializeApp } from 'firebase/app';
+        import { getDatabase, ref, onValue } from 'firebase/database';
+
+        // Firebase configuration (same as admin)
+        const firebaseConfig = {
+            apiKey: "AIzaSyBT5mcz0njywApFr5lPMb-_EhbHrhM5ca4",
+            authDomain: "jazz-492c4.firebaseapp.com",
+            databaseURL: "https://jazz-492c4-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "jazz-492c4",
+            storageBucket: "jazz-492c4.firebasestorage.app",
+            messagingSenderId: "76951235",
+            appId: "1:76951235:web:472687368d1735368f7c76",
+            measurementId: "G-RRN4K1XLFF"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const studentsRef = ref(db, 'students');
+        const tableBody = document.getElementById('studentTableBody');
+
+        // Fetch and display students in realtime
+        onValue(studentsRef, (snapshot) => {
+            const data = snapshot.val();
+            if (!data) {
+                tableBody.innerHTML = '<tr><td colspan="5" class="text-center">No students found.</td></tr>';
+                return;
+            }
+
+            let index = 1;
+            let rows = '';
+            for (let key in data) {
+                const student = data[key];
+                rows += `
+                    <tr>
+                        <td>${index++}</td>
+                        <td>${escapeHtml(student.name)}</td>
+                        <td>${escapeHtml(student.fatherName)}</td>
+                        <td>${escapeHtml(student.class)}</td>
+                        <td>${escapeHtml(student.section)}</td>
+                    </tr>
+                `;
+            }
+            tableBody.innerHTML = rows;
+        });
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+    </script>
+</body>
+</html>
